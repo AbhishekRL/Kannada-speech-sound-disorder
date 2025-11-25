@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Speech Disorder  - Kannada </title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta content="" name="keywords">
+    <meta content="" name="description">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+
+    <!-- Icon Font Stylesheet -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries Stylesheet -->
+    <link href="../static/lib/animate/animate.min.css" rel="stylesheet">
+    <link href="../static/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="../static/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Template Stylesheet -->
+    <link href="../static/css/style.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f5dc;
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+        }
+        h1 {
+            margin-top: 20px;
+            color: #333;
+        }
+        .letter-btn {
+            background-color: #ffcc00;
+            border: none;
+            padding: 20px;
+            margin: 10px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+        }
+        .footer-children {
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Spinner Start -->
+    <div id="spinner" class="show w-100 vh-100 bg-white position-fixed translate-middle top-50 start-50  d-flex align-items-center justify-content-center">
+        <div class="spinner-grow text-primary" role="status"></div>
+    </div>
+    <!-- Spinner End -->
+
+
+    <!-- Topbar start -->
+    <div class="container-fluid fixed-top">
+        <div class="container topbar d-none d-lg-block">
+           
+        </div>
+        <div class="container">
+            <nav class="navbar navbar-light navbar-expand-lg py-3">
+                <a href="index.html" class="navbar-brand">
+                    <h1 class="mb-0">Speech Disorder <span class="text-primary">Kannada</span> </h1>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                    <span class="fa fa-bars text-primary"></span>
+                </button>
+                <div class="collapse navbar-collapse bg-white" id="navbarCollapse">
+                    <div class="navbar-nav ms-lg-auto mx-xl-auto">
+                                                   <a href="{{ url_for('home') }}" class="nav-item nav-link active">Home</a>
+                            <a href="{{ url_for('about') }}" class="nav-item nav-link">About</a>
+                            <a href="{{ url_for('index') }}" class="nav-item nav-link">Kannada Word Generator</a>
+                            <a href="{{ url_for('senetence') }}" class="nav-item nav-link">Kannada Practice</a>
+                         
+                          <!--  <a href="{{ url_for('english') }}" class="nav-item nav-link">English</a>
+                            <a href="{{ url_for('englishsen') }}" class="nav-item nav-link">English Snetence</a>-->
+                            <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+                </div>
+            </nav>
+        </div>
+    </div>
+    <!-- Topbar End -->
+
+     <!-- Hero Start -->
+     <div class="container-fluid hero-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-7">
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Hero End -->
+
+
+
+    <h1>ಧ್ವನಿಯನ್ನು ಆರಿಸಿ:</h1>
+    <div class="container">
+        <form action="/process" method="post">
+            <div class="row justify-content-center">
+                <!-- Add vowels -->
+                <button type="submit" name="seed_text" value="ಅ" class="col-auto letter-btn">ಅ</button>
+                <button type="submit" name="seed_text" value="ಆ" class="col-auto letter-btn">ಆ</button>
+                <button type="submit" name="seed_text" value="ಇ" class="col-auto letter-btn">ಇ</button>
+                <button type="submit" name="seed_text" value="ಈ" class="col-auto letter-btn">ಈ</button>
+                <button type="submit" name="seed_text" value="ಉ" class="col-auto letter-btn">ಉ</button>
+                <button type="submit" name="seed_text" value="ಊ" class="col-auto letter-btn">ಊ</button>
+                <button type="submit" name="seed_text" value="ಋ" class="col-auto letter-btn">ಋ</button>
+                <button type="submit" name="seed_text" value="ಎ" class="col-auto letter-btn">ಎ</button>
+                <button type="submit" name="seed_text" value="ಏ" class="col-auto letter-btn">ಏ</button>
+                <button type="submit" name="seed_text" value="ಐ" class="col-auto letter-btn">ಐ</button>
+                <button type="submit" name="seed_text" value="ಒ" class="col-auto letter-btn">ಒ</button>
+                <button type="submit" name="seed_text" value="ಓ" class="col-auto letter-btn">ಓ</button>
+                <button type="submit" name="seed_text" value="ಔ" class="col-auto letter-btn">ಔ</button>
+            </div>
+            <div class="row justify-content-center">
+                <!-- Add consonants -->
+                <button type="submit" name="seed_text" value="ಕ" class="col-auto letter-btn">ಕ</button>
+                <button type="submit" name="seed_text" value="ಖ" class="col-auto letter-btn">ಖ</button>
+                <button type="submit" name="seed_text" value="ಗ" class="col-auto letter-btn">ಗ</button>
+                <button type="submit" name="seed_text" value="ಘ" class="col-auto letter-btn">ಘ</button>
+                <button type="submit" name="seed_text" value="ಙ" class="col-auto letter-btn">ಙ</button>
+                <button type="submit" name="seed_text" value="ಚ" class="col-auto letter-btn">ಚ</button>
+                <button type="submit" name="seed_text" value="ಛ" class="col-auto letter-btn">ಛ</button>
+                <button type="submit" name="seed_text" value="ಜ" class="col-auto letter-btn">ಜ</button>
+                <button type="submit" name="seed_text" value="ಝ" class="col-auto letter-btn">ಝ</button>
+                <button type="submit" name="seed_text" value="ಞ" class="col-auto letter-btn">ಞ</button>
+            </div>
+            <div class="row justify-content-center">
+                <button type="submit" name="seed_text" value="ಟ" class="col-auto letter-btn">ಟ</button>
+                <button type="submit" name="seed_text" value="ಠ" class="col-auto letter-btn">ಠ</button>
+                <button type="submit" name="seed_text" value="ಡ" class="col-auto letter-btn">ಡ</button>
+                <button type="submit" name="seed_text" value="ಢ" class="col-auto letter-btn">ಢ</button>
+                <button type="submit" name="seed_text" value="ಣ" class="col-auto letter-btn">ಣ</button>
+                <button type="submit" name="seed_text" value="ತ" class="col-auto letter-btn">ತ</button>
+                <button type="submit" name="seed_text" value="ಥ" class="col-auto letter-btn">ಥ</button>
+                <button type="submit" name="seed_text" value="ದ" class="col-auto letter-btn">ದ</button>
+                <button type="submit" name="seed_text" value="ಧ" class="col-auto letter-btn">ಧ</button>
+                <button type="submit" name="seed_text" value="ನ" class="col-auto letter-btn">ನ</button>
+            </div>
+            <div class="row justify-content-center">
+                <button type="submit" name="seed_text" value="ಪ" class="col-auto letter-btn">ಪ</button>
+                <button type="submit" name="seed_text" value="ಫ" class="col-auto letter-btn">ಫ</button>
+                <button type="submit" name="seed_text" value="ಬ" class="col-auto letter-btn">ಬ</button>
+                <button type="submit" name="seed_text" value="ಭ" class="col-auto letter-btn">ಭ</button>
+                <button type="submit" name="seed_text" value="ಮ" class="col-auto letter-btn">ಮ</button>
+                <button type="submit" name="seed_text" value="ಯ" class="col-auto letter-btn">ಯ</button>
+                <button type="submit" name="seed_text" value="ರ" class="col-auto letter-btn">ರ</button>
+                <button type="submit" name="seed_text" value="ಱ" class="col-auto letter-btn">ಱ</button>
+                <button type="submit" name="seed_text" value="ಲ" class="col-auto letter-btn">ಲ</button>
+                <button type="submit" name="seed_text" value="ಳ" class="col-auto letter-btn">ಳ</button>
+            </div>
+            <div class="row justify-content-center">
+                <button type="submit" name="seed_text" value="ವ" class="col-auto letter-btn">ವ</button>
+                <button type="submit" name="seed_text" value="ಶ" class="col-auto letter-btn">ಶ</button>
+                <button type="submit" name="seed_text" value="ಷ" class="col-auto letter-btn">ಷ</button>
+                <button type="submit" name="seed_text" value="ಸ" class="col-auto letter-btn">ಸ</button>
+                <button type="submit" name="seed_text" value="ಹ" class="col-auto letter-btn">ಹ</button>
+                <button type="submit" name="seed_text" value="ೞ" class="col-auto letter-btn">ೞ</button>
+            </div>
+        </form>
+    </div>
+    <div class="footer-children">
+        <img src="../static/img/happy.jpg" width="100%">
+    </div>
+
+    
+
+
+        <!-- Back to Top -->
+        <a href="#" class="btn btn-primary border-3 border-light back-to-top"><i class="fa fa-arrow-up"></i></a>   
+
+        
+        <!-- JavaScript Libraries -->
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="../static/lib/wow/wow.min.js"></script>
+        <script src="../static/lib/easing/easing.min.js"></script>
+        <script src="../static/lib/waypoints/waypoints.min.js"></script>
+        <script src="../static/lib/owlcarousel/owl.carousel.min.js"></script>
+
+        <!-- Template Javascript -->
+        <script src="../static/js/main.js"></script>
+</body>
+</html>

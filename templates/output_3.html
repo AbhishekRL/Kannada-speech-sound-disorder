@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Word Practice</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #fff;
+            font-family: 'Arial', sans-serif;
+        }
+        h1 {
+            margin-top: 20px;
+            text-align: center;
+            color: #333;
+        }
+        h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #007bff;
+        }
+        table {
+            margin: 0 auto;
+            border-collapse: collapse;
+            width: 85%;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            text-align: center;
+            padding: 12px;
+        }
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+        .play-btn, .record-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            margin: 2px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .record-btn {
+            background-color: #ffc107;
+        }
+        .record-result {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>English Word Pronunciation Practice</h1>
+    <h3 id="score">Score: 0/{{ words|length }}</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Word</th>
+                <th>Action</th>
+                <th>Recorded Text</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in range(words|length) %}
+                <tr>
+                    <td id="word-{{ i }}">{{ words[i] }}</td>
+                    <td>
+                        <button class="play-btn" onclick="playAudio('{{ audio_files[i] }}')">Play</button>
+                        <button class="record-btn" onclick="recordAudio('recorded-text-{{ i }}', '{{ words[i] }}')">Record</button>
+                    </td>
+                    <td class="record-result" id="recorded-text-{{ i }}">-</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        let correctCount = 0;
+        const totalWords = {{ words|length }};
+
+        function playAudio(audioPath) {
+            const audio = new Audio(audioPath);
+            audio.play();
+        }
+
+        function recordAudio(elementId, expectedWord) {
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'en-US';
+            recognition.start();
+
+            recognition.onresult = function (event) {
+                const spokenText = event.results[0][0].transcript.trim().toLowerCase();
+                const expected = expectedWord.trim().toLowerCase();
+                const resultCell = document.getElementById(elementId);
+
+                if (resultCell) {
+                    resultCell.textContent = spokenText;
+                    if (spokenText === expected) {
+                        resultCell.style.color = 'green';
+                        resultCell.textContent += " ✅";
+                        correctCount++;
+                    } else {
+                        resultCell.style.color = 'red';
+                        resultCell.textContent += " ❌";
+                    }
+                    document.getElementById('score').textContent = `Score: ${correctCount}/${totalWords}`;
+                }
+            };
+
+            recognition.onerror = function (event) {
+                alert('Speech recognition error: ' + event.error);
+            };
+        }
+    </script>
+</body>
+</html>

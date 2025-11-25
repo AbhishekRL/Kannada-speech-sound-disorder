@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ಫೊನೆಟಿಕ್ಸ್ ಆಟ</title>
+</head>
+
+<style>
+  body {
+  font-family: 'Noto Sans Kannada', Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-image: url("https://wallpapercave.com/wp/wp2857286.jpg");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #333;
+}
+
+.container {
+  text-align: center;
+  padding: 20px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin: 20px auto;
+  max-width: 600px;
+}
+
+.tile {
+  width: 85px;
+  height: 85px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2);
+  color: #fff;
+  font-weight: bold;
+  text-align: center;
+  background-color: #f1f1f1;
+  position: relative;
+}
+
+.tile .tile-number {
+  font-size: 0.8em;
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  color: #333;
+}
+
+.tile .task {
+  font-size: 0.6em;
+  color: #555;
+  margin-top: 5px;
+}
+
+.tile .pawn-container {
+  display: flex;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.player1 {
+  font-size: 1.5em;
+}
+
+.player2 {
+  font-size: 1.5em;
+}
+
+.popup {
+  position: fixed;
+  top: 50%;
+  left: 80%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  padding: 20px;
+  border-radius: 10px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.popup.hidden {
+  display: none;
+}
+
+.popup-content p {
+  font-size: 1.2em;
+  margin-bottom: 20px;
+}
+
+.popup-buttons button {
+  padding: 10px 20px;
+  margin: 5px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+#continue-btn {
+  background-color: #4caf50;
+  color: white;
+}
+
+#retry-btn {
+  background-color: #f44336;
+  color: white;
+}
+
+#okay-btn {
+  background-color: #ede8e7e4;
+  color: rgb(11, 11, 11);
+}
+
+  .dice {
+    width: 75px;
+    height: 75px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  
+  .dice:hover {
+    transform: scale(1.1);
+  }
+</style>
+
+<body>
+  <div class="container">
+    <h1>ಫೊನೆಟಿಕ್ಸ್ ಆಟ</h1>
+    <div class="controls">
+      <div class="dice-container">
+        <img id="dice-image" src="../static/img/dice1.png" alt="Dice" class="dice" onclick="rollDice()">
+      </div>
+      <p>ಆಟಗಾರ 🧑‍⚕️: <span id="player1-position">1</span></p>
+      <p>ಆಟಗಾರ 🧒: <span id="player2-position">1</span></p>
+    </div>
+    <div class="board">
+      <!-- Dynamically generated board will appear here -->
+    </div>
+  </div>
+  <div id="task-popup" class="popup hidden">
+    <div class="popup-content">
+      <p id="task-text"></p>
+      <div class="popup-buttons">
+        <button id="continue-btn">Well Done! Go ahead</button>
+        <button id="retry-btn">Try again!</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const colors = ['#ff6f61', '#6fa3ef', '#ffcc00', '#66cdaa', '#ff7f50', '#dda0dd'];
+let currentPlayer = 0;
+const playerPositions = [1, 1];
+
+// Retrieve target sounds from localStorage
+const targetSounds = localStorage.getItem('targetSounds') ? localStorage.getItem('targetSounds').split(',') : [];
+const wordList = {
+  ಕ: ["ಕಲಸು", "ಕತ್ತೆ", "ಕಾಡು", "ಕಾಸು", "ನಕ್ಕ", "ಅಕ್ಕ", "ಚಿಕ್ಕ", "ಮಕ್ಕಳು", "ಅಂಕ", "ಕಲ್ಲು", "ಕೆಂಪು", "ಕತ್ತಲ", "ಅಂಕಲ", "ಚಂಕು", "ಹಕ್ಕಿ", "ಮರಕ", "ತಿರುಕ", "ಕುಟಕ", "ಮಚಕ", "ಅರಕ", "ಕಾಡು", "ಕಂಕಣ", "ಅಂಕಣ", "ಅಂಕು", "ನಕ್ಕು", "ನಕ್ಕಣ", "ಚಿಕ್ಕಣ", "ಅಕ್ಕರ", "ಚಿಕ್ಕರ", "ಅಂಕರ"],
+  ಗ: ["ಗಾಯ", "ಗಿಡ", "ಗುಂಡು", "ಗಮನ", "ಮಗ", "ಅಗ", "ಅಗಲ", "ಅಗು", "ಬಾಗ", "ಉಗ", "ತುಗು", "ಚಿಗು", "ಅಂಗ", "ಅಂಗಣ", "ಅಂಗಡಿ", "ಬಂಗ", "ನಂಗ", "ಚಂಗ", "ಅಗಣಿ", "ಉಗಣಿ", "ತಂಗ", "ಬಂಗಣ", "ಅಗನ", "ಉಗನ", "ಬಾಗನ", "ಅಂಗ", "ಚಂಗು", "ಅಗಲಿ", "ಬಾಗಿಲು", "ಉಗಿಸು"],
+  ತ: ["ತಾಯಿ", "ತಲ", "ತಂಗಿ", "ತೊಟ್ಟಿಲು", "ಅತ್ತ", "ಚಿಟ್ಟ", "ತಿಟ್ಟ", "ಕಿತ್ತ", "ಮತ್ತ", "ಅತ", "ಅತರ", "ಅತು", "ಮತ್ತು", "ಬಿಟ್ಟು", "ಚಿಟ್ಟು", "ಅತ್ತರ್", "ಅತ್ತಣ", "ತಿತ್ತ", "ತಿತ್ತಲು", "ಅತ್ತಲು", "ಅತ್ತೆ", "ಅತ್ತಿಗೆ", "ಅತ್ತಿನ", "ತೊಟ್ಟ", "ತಿಟ್ಟೆ", "ತಿಟ್ಟಲು", "ತಟ್ಟು", "ಅತ್ತಾತ", "ಅತ್ತೋ", "ಅತ್ತಿಕೆ"],
+  ದ: ["ದಾರಿ", "ದೇವ", "ದುಗುಡ", "ದಾನ", "ಅಧ", "ಅಧರ", "ಅದು", "ಅದುಕ", "ಅದರ", "ಅದುಮ", "ಮದ್ದು", "ಮದ್ದೆ", "ಅಧರ್", "ಮದ್ದಿನ", "ಅದುಮುವ", "ಅಧಿನ", "ಬದ್ಧ", "ದದ್ಭ", "ಅಧಿಕ", "ಅಧಿಮ", "ಅಧಿವ", "ಬುದ್ಧ", "ಮದ್ದಗು", "ಮದ್ದಲು", "ಅದ್ಧಣ", "ಅಧೋಗ", "ಅಧಿಸ", "ಅಧಿಜ", "ಅಧಿಕರ", "ಅಧಿಸ"],
+  ಸ: ["ಸಾವಿ", "ಸಂಪತ್ತು", "ಸೀರೆ", "ಸಾಕು", "ಅಸೆ", "ಅಸಾಮ", "ಅಸಲಿ", "ಅಸರೆ", "ಅಸಿತ", "ಅಸಿತನ", "ಅಸಿತು", "ಅಸಿತಗ", "ಅಸಿತದ", "ಅಸಿತಮ", "ಅಸಿತರ", "ಅಸಿತವ", "ಅಸಿತಶ", "ಅಸಿತಸ", "ಅಸಿತಸಾ", "ಅಸಿತಸಿ", "ಅಸಿತು", "ಅಸಿತುಮ", "ಅಸಿತುಶ", "ಅಸಿತುಗ", "ಅಸಿತುಚ", "ಅಸಿತುಣ", "ಅಸಿತುಮಾ", "ಅಸಿತುವ", "ಅಸಿತುಹ"],
+  ಶ: ["ಶಾಲೆ", "ಶಕ್ತಿ", "ಶಿವ", "ಶರ", "ಅಶ", "ಅಶಕ", "ಅಶಗ", "ಅಶಟ", "ಅಶಡ", "ಅಶಣ", "ಅಶವ", "ಅಶಹ", "ಅಶಹಕ", "ಅಶಹಗ", "ಅಶಹಡ", "ಅಶಹಣ", "ಅಶಹಮ", "ಅಶಹವ", "ಅಶಹಸ", "ಅಶಹಶ", "ಅಶಹಷ", "ಅಶಹಚ", "ಅಶಹಜ", "ಅಶಹಟ", "ಅಶಹಟಕ", "ಅಶಹಟಗ", "ಅಶಹಟಡ", "ಅಶಹಟಣ", "ಅಶಹಟಮ", "ಅಶಹಟವ"],
+  ರ: ["ರತಿ", "ರವ", "ರಸ್ತೆ", "ರಿಸ", "ಅರ", "ಅರಕ", "ಅರಗ", "ಅರಚ", "ಅರಜ", "ಅರಟ", "ಅರಡ", "ಅರಣ", "ಅರತ", "ಅರದ", "ಅರನ", "ಅರಬ", "ಅರಮ", "ಅರವ", "ಅರಶ", "ಅರಸ", "ಅರಹ", "ಅರಚಕ", "ಅರಚಗ", "ಅರಚಟ", "ಅರಚಡ", "ಅರಚಣ", "ಅರಚದ", "ಅರಚಮ", "ಅರಚವ", "ಅರಚಸ"],
+  ನ: ["ನಕ್ಷತ್ರ", "ನೀರು", "ನೀತಿ", "ನಲ", "ಅನ", "ಅನಕ", "ಅನಗ", "ಅನಚ", "ಅನಜ", "ಅನಟ", "ಅನಡ", "ಅಣ", "ಅನತ", "ಅನದ", "ಅನನ", "ಅನಬ", "ಅನಮ", "ಅನವ", "ಅನಶ", "ಅನಸ", "ಅನಹ", "ಅನಚಕ", "ಅನಚಗ", "ಅನಚಟ", "ಅನಚಡ", "ಅನಚಣ", "ಅನಚದ", "ಅನಚಮ", "ಅನಚವ", "ಅನಚಸ"],
+  ಲ: ["ಲಕ್ಷ", "ಲಾಸ್ಯ", "ಲವ", "ಲೆಹು", "ಅಲ", "ಅಲಕ", "ಅಲಗ", "ಅಲಚ", "ಅಲಜ", "ಅಲಟ", "ಅಲಡ", "ಅಲಣ", "ಅಲತ", "ಅಲದ", "ಅಲನ", "ಅಲಬ", "ಅಲಮ", "ಅಲವ", "ಅಲಶ", "ಅಲಸ", "ಅಲಹ", "ಅಲಚಕ", "ಅಲಚಗ", "ಅಲಚಟ", "ಅಲಚಡ", "ಅಲಚಣ", "ಅಲಚದ", "ಅಲಚಮ", "ಅಲಚವ", "ಅಲಚಸ"],
+  ಷ: ["ಷಟ್ಕೋಣ", "ಷಠ್ಪ", "ಷಣ್ಮುಖ", "ಷರ", "ಅಷ", "ಅಷಕ", "ಅಷಗ", "ಅಷಚ", "ಅಷಜ", "ಅಷಟ", "ಅಷಡ", "ಅಷಣ", "ಅಷತ", "ಅಷದ", "ಅಷನ", "ಅಷಬ", "ಅಷಮ", "ಅಷವ", "ಅಷಶ", "ಅಷಸ", "ಅಷಹ", "ಅಷಚಕ", "ಅಷಚಗ", "ಅಷಚಟ", "ಅಷಚಡ", "ಅಷಚಣ", "ಅಷಚದ", "ಅಷಚಮ", "ಅಷಚವ", "ಅಷಚಸ"],
+  ಚ: ["ಚಾಮುಂಡಿ", "ಚಾಪ", "ಚಹರೆ", "ಚಮಚ", "ಅಚ", "ಅಚಕ", "ಅಚಗ", "ಅಚಚ", "ಅಚಜ", "ಅಚಟ", "ಅಚಡ", "ಅಚಣ", "ಅಚತ", "ಅಚದ", "ಅಚನ", "ಅಚಬ", "ಅಚಮ", "ಅಚವ", "ಅಚಶ", "ಅಚಸ", "ಅಚಹ", "ಅಚಚಕ", "ಅಚಚಗ", "ಅಚಚಟ", "ಅಚಚಡ", "ಅಚಚಣ", "ಅಚಚದ", "ಅಚಚಮ", "ಅಚಚವ", "ಅಚಚಸ"],
+  ಜ: ["ಜೀವನ", "ಜಲ", "ಜಪ", "ಜುಹು", "ಅಜ", "ಅಜಕ", "ಅಜಗ", "ಅಜಚ", "ಅಜಜ", "ಅಜಟ", "ಅಜಡ", "ಅಜಣ", "ಅಜತ", "ಅಜದ", "ಅಜನ", "ಅಜಬ", "ಅಜಮ", "ಅಜವ", "ಅಜಶ", "ಅಜಸ", "ಅಜಹ", "ಅಜಚಕ", "ಅಜಚಗ", "ಅಜಚಟ", "ಅಜಚಡ", "ಅಜಚಣ", "ಅಜಚದ", "ಅಜಚಮ", "ಅಜಚವ", "ಅಜಚಸ"]
+  // Add more words for other sounds
+};
+
+// Generate tasks dynamically based on sounds
+
+
+const wordListCopy = JSON.parse(JSON.stringify(wordList));
+
+function generateDynamicTask(sound) {
+  const words = wordListCopy[sound.trim()];
+  if (!words || words.length === 0) return `ನೀವು "${sound}" ಇರುವ ಪದವನ್ನು ಹೇಳಿ 🗣️`;
+  const randomIndex = Math.floor(Math.random() * words.length);
+  const randomWord = words.splice(randomIndex, 1)[0];
+  return `ಪದವನ್ನು ಉಚ್ಛರಿಸಿ: "${randomWord}" 🗣️`;
+}
+
+function generateBoard() {
+  const board = document.querySelector('.board');
+  board.style.display = 'grid';
+
+  const predefinedTasks = [
+    "ಸ್ಟಾಟ", "", "", "", "",
+    "", "ಅಯ್ಯೋ! 4 ಹೆಜ್ಜೆ ಹಿಂದಕ್ಕೆ ಹೋಗಿ", "", "ನೀವು ಪಡೆದ ಸಂಖ್ಯೆಯ ಎರಡು ಪಟ್ಟು ಪ್ರಯಾಣಿಸಬಹುದು 🥳", "",
+    "", "", "ನಿಮ್ಮ ಎದುರಾಳಿ ಸೂಚಿಸುವ ಒಂದು ಪದವನ್ನು ಹೇಳಿ 🗣️", "","",
+    "", "", "ಅಯ್ಯೋ! 3 ಹೆಜ್ಜೆ ಹಿಂದಕ್ಕೆ ಹೋಗಿ", "", "", 
+    "", "ನಿಮ್ಮ ಎದುರಾಳಿ ಸೂಚಿಸುವ ಒಂದು ಪದವನ್ನು ಹೇಳಿ 🗣️", "", "", "ನೀನು ಗೆಲ್ಲು!"
+  ];
+
+  for (let i = 1; i <= 25; i++) {
+    const tile = document.createElement('div');
+    tile.classList.add('tile');
+    tile.style.backgroundColor = colors[(i - 1) % colors.length];
+    tile.id = `tile-${i}`;
+
+    const tileNumber = document.createElement('span');
+    tileNumber.classList.add('tile-number');
+    tileNumber.textContent = i;
+
+    const taskText = document.createElement('div');
+    taskText.classList.add('task');
+
+    if (predefinedTasks[i - 1]) {
+      taskText.textContent = predefinedTasks[i - 1];
+    } else if (targetSounds.length > 0) {
+      // Assign a dynamic task based on the target sounds
+      const randomSound = targetSounds[Math.floor(Math.random() * targetSounds.length)];
+      taskText.textContent = generateDynamicTask(randomSound);
+    } else {
+      taskText.textContent = ''; // No task
+    }
+
+    const pawnContainer = document.createElement('div');
+    pawnContainer.classList.add('pawn-container');
+
+    tile.appendChild(tileNumber);
+    tile.appendChild(taskText);
+    tile.appendChild(pawnContainer);
+    board.appendChild(tile);
+  }
+}
+
+function placePawn(player, position) {
+  const tile = document.getElementById(`tile-${position}`);
+  const pawnContainer = tile.querySelector('.pawn-container');
+  const pawn = document.createElement('span');
+  pawn.classList.add(`player${player + 1}`);
+  pawn.textContent = player === 0 ? "🧑‍⚕️" : "🧒";
+  pawnContainer.appendChild(pawn);
+}
+
+function movePlayer(player, steps) {
+  const oldPosition = playerPositions[player];
+  let newPosition = oldPosition + steps;
+
+  if (newPosition > 25) newPosition = 25;
+
+  const oldTile = document.getElementById(`tile-${oldPosition}`);
+  const oldPawn = oldTile.querySelector(`.player${player + 1}`);
+  if (oldPawn) oldPawn.remove();
+
+  placePawn(player, newPosition);
+
+  playerPositions[player] = newPosition;
+  document.getElementById(`player${player + 1}-position`).textContent = newPosition;
+
+  showTaskPopup(newPosition);
+}
+
+function showTaskPopup(position) {
+  const tile = document.getElementById(`tile-${position}`);
+  const task = tile.querySelector('.task').textContent;
+
+  if (task.includes('ಹಿಂದಕ್ಕೆ ಹೋಗಿ')) {
+    const stepsBack = parseInt(task.match(/\d+/)[0]);
+    movePlayer(currentPlayer, -stepsBack);
+  }
+
+  if (task.includes('ನೀವು ಪಡೆದ ಸಂಖ್ಯೆಯ ಎರಡು ಪಟ್ಟು ಪ್ರಯಾಣಿಸಬಹುದು 🥳')) {
+    rollDice();
+    document.body.removeChild(rollAgainButton);
+    document.body.appendChild(rollAgainButton);
+  }
+
+  if (task.trim() === "") {
+    currentPlayer = 1 - currentPlayer;
+    return;
+  }
+
+  const popup = document.getElementById('task-popup');
+  const taskText = document.getElementById('task-text');
+  taskText.textContent = task;
+
+  popup.classList.remove('hidden');
+
+  // Disable dice
+  const diceImage = document.getElementById('dice-image');
+  diceImage.style.pointerEvents = 'none';
+
+  const continueButton = document.getElementById('continue-btn');
+  const retryButton = document.getElementById('retry-btn');
+
+  continueButton.onclick = () => {
+    popup.classList.add('hidden');
+    currentPlayer = 1 - currentPlayer;
+
+    // Enable dice
+    const diceImage = document.getElementById('dice-image');
+    diceImage.style.pointerEvents = 'auto';
+  };
+
+  retryButton.onclick = () => {
+    // Keep the pop-up visible
+  };
+
+    if (position === 25) {
+      const popup = document.getElementById('task-popup');
+      const taskText = document.getElementById('task-text');
+      taskText.textContent = `ನೀನು ಗೆಲ್ಲು! ${currentPlayer === 0 ? '🧑‍⚕️' : '🧒'}`;
+  
+      const continueButton = document.getElementById('continue-btn');
+      continueButton.style.display = 'none';
+  
+      const retryButton = document.getElementById('retry-btn');
+      retryButton.textContent = 'ಆಟವನ್ನು ಪುನಃ ಪ್ರಾರಂಭಿಸಿ';
+      retryButton.onclick = () => {
+        location.reload();
+      };
+  
+      popup.classList.remove('hidden');
+  
+      // Disable game
+      const diceImage = document.getElementById('dice-image');
+      diceImage.style.pointerEvents = 'none';
+    }
+}
+
+function rollDice() {
+  const diceValue = Math.floor(Math.random() * 6) + 1;
+  const diceImage = document.getElementById('dice-image');
+  diceImage.src = `images/dice${diceValue}.png`;
+
+  movePlayer(currentPlayer, diceValue);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  generateBoard();
+
+  for (let i = 0; i < 2; i++) {
+    placePawn(i, 1);
+  }
+});
+
+  </script>
+</body>
+</html>

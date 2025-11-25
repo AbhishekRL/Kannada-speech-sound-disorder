@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generated Kannada Sentences</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #fff;
+            font-family: 'Arial', sans-serif;
+        }
+        h1 {
+            margin-top: 20px;
+            color: #444;
+            text-align: center;
+        }
+        h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #007bff;
+        }
+        table {
+            margin: 0 auto;
+            border-collapse: collapse;
+            width: 90%;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            text-align: center;
+            padding: 12px;
+        }
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+        .play-btn, .record-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            margin: 2px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .record-btn {
+            background-color: #ffc107;
+        }
+        td.record-result {
+            font-weight: bold;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Generated Kannada Sentences</h1>
+    <h3 id="score">Score: 0/{{ sentences|length }}</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Sentence</th>
+                <th>Action</th>
+                <th>Recorded Sentence</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in range(sentences|length) %}
+                <tr>
+                    <td id="sentence-{{ i }}">{{ sentences[i] }}</td>
+                    <td>
+                        <button class="play-btn" onclick="playAudio('{{ audio_files[i] }}')">Play</button>
+                        <button class="record-btn" onclick="recordAudio('recorded-text-{{ i }}', '{{ sentences[i] }}')">Record</button>
+                    </td>
+                    <td class="record-result" id="recorded-text-{{ i }}">-</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        let correctCount = 0;
+        const totalSentences = {{ sentences|length }};
+
+        function playAudio(audioPath) {
+            const audio = new Audio(audioPath);
+            audio.play();
+        }
+
+        function recordAudio(elementId, expectedWord) {
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'kn-IN';
+            recognition.start();
+
+            recognition.onresult = function (event) {
+                const spokenText = event.results[0][0].transcript.trim();
+                const element = document.getElementById(elementId);
+
+                if (element) {
+                    element.textContent = spokenText;
+
+                    const normalize = (str) => str.replace(/[\s.,!?।]/g, '').toLowerCase();
+                    const normalizedExpected = normalize(expectedWord);
+                    const normalizedSpoken = normalize(spokenText);
+
+                    const sim = similarity(normalizedExpected, normalizedSpoken);
+
+                    if (sim >= 0.95) {
+                        element.style.color = "green";
+                        element.innerHTML += " ✅ Perfect!";
+                        alert("✅ Correct!");
+                        correctCount++;
+                    } else if (sim >= 0.80) {
+                        element.style.color = "orange";
+                        element.innerHTML += " ⚡ Almost Correct!";
+                        alert("⚡ Almost Correct!");
+                    } else {
+                        element.style.color = "red";
+                        element.innerHTML += " ❌ Not Correct!";
+                        alert("❌ Not Correct!");
+                    }
+
+                    // Update score
+                    document.getElementById('score').innerText = `Score: ${correctCount}/${totalSentences}`;
+                }
+            };
+
+            recognition.onerror = function (event) {
+                console.error('Error during speech recognition:', event.error);
+                alert('Error during speech recognition. Please try again.');
+            };
+        }
+
+        // Levenshtein Distance
+        function levenshteinDistance(a, b) {
+            const matrix = [];
+
+            for (let i = 0; i <= b.length; i++) {
+                matrix[i] = [i];
+            }
+            for (let j = 0; j <= a.length; j++) {
+                matrix[0][j] = j;
+            }
+            for (let i = 1; i <= b.length; i++) {
+                for (let j = 1; j <= a.length; j++) {
+                    if (b.charAt(i - 1) === a.charAt(j - 1)) {
+                        matrix[i][j] = matrix[i - 1][j - 1];
+                    } else {
+                        matrix[i][j] = Math.min(
+                            matrix[i - 1][j - 1] + 1,
+                            matrix[i][j - 1] + 1,
+                            matrix[i - 1][j] + 1
+                        );
+                    }
+                }
+            }
+            return matrix[b.length][a.length];
+        }
+
+        // Similarity calculation
+        function similarity(s1, s2) {
+            var longer = s1.length > s2.length ? s1 : s2;
+            var shorter = s1.length > s2.length ? s2 : s1;
+            var longerLength = longer.length;
+
+            if (longerLength === 0) return 1.0;
+
+            return (longerLength - levenshteinDistance(longer, shorter)) / parseFloat(longerLength);
+        }
+    </script>
+</body>
+</html>
+

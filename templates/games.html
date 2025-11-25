@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ಲಕ್ಷsoundsಗಳು ನಮೂದಿಸಿ</title>
+</head>
+
+<style>
+  body {
+  font-family: 'Noto Sans Kannada', Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-image: url("https://wallpapercave.com/wp/wp2857286.jpg");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #333;
+}
+
+.container {
+  text-align: center;
+  padding: 20px;
+}
+</style>
+
+<body>
+  <div class="container">
+    <h1>ಲಕ್ಷsoundsಗಳು ನಮೂದಿಸಿ</h1>
+    <p>ನೀವು ಬಯಸಿದsoundsಗಳನ್ನು ಕಾಮಾದಿಂದ (`,`) ಪ್ರತ್ಯೇಕಿಸಿ (ಉದಾ: "ಕ, ಗ, ತ, ದ, ಸ, ಶ, ರ, ನ, ಲ, ಷ, ಚ, ಜ"):</p>
+    <input type="text" id="target-sounds" placeholder="ಉದಾ: ಕ, ಗ, ತ, ದ">
+    <button id="start-game-button">ಆಟ ಪ್ರಾರಂಭಿಸಿ</button>
+  </div>
+  
+  <script>
+    // Save Kannada target sounds to local storage and navigate to the game page
+    document.getElementById('start-game-button').addEventListener('click', () => {
+      const sounds = document.getElementById('target-sounds').value;
+      if (sounds.trim() === "") {
+        alert("ದಯವಿಟ್ಟು ಕನಿಷ್ಠ ಒಂದು sound ನಮೂದಿಸಿ!");
+        return;
+      }
+      localStorage.setItem('targetSounds', sounds);
+      window.location.href = "{{ url_for('gameboard') }}"; // Redirect to the game
+    });
+  </script>
+</body>
+</html>
